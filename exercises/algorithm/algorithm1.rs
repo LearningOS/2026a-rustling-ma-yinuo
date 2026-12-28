@@ -2,8 +2,6 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
-
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
 use std::vec::*;
@@ -70,13 +68,51 @@ impl<T> LinkedList<T> {
         }
     }
 	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
+	where
+		T: Ord,
 	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
-        }
+		let mut merged = Self::new();
+		let mut a = list_a.start;
+		let mut b = list_b.start;
+
+		loop {
+			let next = match (a, b) {
+				(None, None) => break,
+				(Some(pa), None) => {
+					a = unsafe { (*pa.as_ptr()).next };
+					pa
+				}
+				(None, Some(pb)) => {
+					b = unsafe { (*pb.as_ptr()).next };
+					pb
+				}
+				(Some(pa), Some(pb)) => {
+					let va = unsafe { &(*pa.as_ptr()).val };
+					let vb = unsafe { &(*pb.as_ptr()).val };
+					if va <= vb {
+						a = unsafe { (*pa.as_ptr()).next };
+						pa
+					} else {
+						b = unsafe { (*pb.as_ptr()).next };
+						pb
+					}
+				}
+			};
+
+			unsafe {
+				(*next.as_ptr()).next = None;
+			}
+			match merged.end {
+				Some(tail) => unsafe {
+					(*tail.as_ptr()).next = Some(next);
+				},
+				None => merged.start = Some(next),
+			}
+			merged.end = Some(next);
+			merged.length += 1;
+		}
+
+		merged
 	}
 }
 
